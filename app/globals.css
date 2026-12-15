@@ -2694,9 +2694,47 @@ a.pass-row__value:hover {
 
 /* ---------- Fest (light blue) ---------- */
 
-.match-nav__pill--event:not(.is-active) {
-  border-color: color-mix(in srgb, var(--tone-fest) 45%, transparent);
-  background: color-mix(in srgb, var(--tone-fest) 8%, transparent);
+.match-nav__event {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 2px 2px 4px;
+  border: 1px solid rgba(159, 220, 255, 0.55);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(159, 220, 255, 0.16), rgba(159, 220, 255, 0.05));
+  box-shadow: 0 0 14px rgba(159, 220, 255, 0.18), inset 0 0 0 1px rgba(159, 220, 255, 0.08);
+}
+
+.match-nav__event-tag {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #bfe8ff, #7cc8f2);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #062033;
+}
+
+.match-nav__event-tag::before {
+  content: "★";
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.match-nav__event .match-nav__pill {
+  flex: 0 0 auto;
+}
+
+.match-nav__event .match-nav__pill:not(.is-active):hover {
+  background: rgba(159, 220, 255, 0.12);
 }
 
 .match-nav__pill--fest {
@@ -2758,4 +2796,37 @@ a.pass-row__value:hover {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-faint);
+}
+
+/* ---------- Match switcher: one scrollable row (Fest group included) ---------- */
+
+.match-nav__session .match-nav__pills {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  --fade-start: 0px;
+  --fade-end: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent 100%);
+}
+
+.match-nav__session .match-nav__pills::-webkit-scrollbar {
+  display: none;
+}
+
+.match-nav__session .match-nav__pills.can-back {
+  --fade-start: 28px;
+}
+
+.match-nav__session .match-nav__pills.can-forward {
+  --fade-end: 28px;
+}
+
+.match-nav__session .match-nav__arrow {
+  flex: 0 0 auto;
 }

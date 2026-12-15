@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AthleteProfileCard } from "@/components/AthleteProfileCard";
 import { ExportPdfButton } from "@/components/ExportPdfButton";
 import { VideoLinksProvider } from "@/components/VideoLinksContext";
@@ -397,7 +397,64 @@ function MatchSwitcher({
   onChange: (id: string) => void;
   children?: React.ReactNode;
 }) {
-  const index = matches.findIndex((match) => match.id === activeId);
+  const pillsRef = useRef<HTMLDivElement>(null);
+  const [canScrollBack, setCanScrollBack] = useState(false);
+  const [canScrollForward, setCanScrollForward] = useState(false);
+
+  useEffect(() => {
+    const el = pillsRef.current;
+    if (!el) return;
+    const update = () => {
+      setCanScrollBack(el.scrollLeft > 1);
+      setCanScrollForward(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [matches.length]);
+
+  useEffect(() => {
+    const el = pillsRef.current;
+    const active = el?.querySelector<HTMLElement>(".match-nav__pill.is-active");
+    if (!el || !active) return;
+    const box = el.getBoundingClientRect();
+    const pill = active.getBoundingClientRect();
+    if (pill.left < box.left + 24) el.scrollBy({ left: pill.left - box.left - 24 });
+    else if (pill.right > box.right - 24) el.scrollBy({ left: pill.right - box.right + 24 });
+  }, [activeId]);
+
+  const scrollBy = (direction: number) => {
+    const el = pillsRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
+  const groups = matches.reduce<{ event?: string; items: MatchStats[] }[]>((acc, match) => {
+    const last = acc[acc.length - 1];
+    if (last && match.event && last.event === match.event) last.items.push(match);
+    else acc.push({ event: match.event, items: [match] });
+    return acc;
+  }, []);
+  const renderPill = (match: MatchStats) => (
+    <button
+      key={match.id}
+      type="button"
+      className={`match-nav__pill${match.id === activeId ? " is-active" : ""}`}
+      aria-pressed={match.id === activeId}
+      onClick={() => onChange(match.id)}
+      title={match.minutes && match.minutes < 90 ? `${match.label} · ${match.minutes}'` : match.label}
+    >
+      {match.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={match.logo} alt="" className="club-logo club-logo--pill" />
+      ) : null}
+      {match.shortLabel}
+    </button>
+  );
 
   return (
     <div className="match-nav">
@@ -405,36 +462,38 @@ function MatchSwitcher({
         <button
           type="button"
           className="match-nav__arrow"
-          onClick={() => onChange(matches[index - 1].id)}
-          disabled={index <= 0}
-          aria-label="Previous match"
+          onClick={() => scrollBy(-1)}
+          disabled={!canScrollBack}
+          aria-label="Scroll matches back"
         >
           <span aria-hidden="true">‹</span>
         </button>
-        <div className="match-nav__pills">
-          {matches.map((match) => (
-            <button
-              key={match.id}
-              type="button"
-              className={`match-nav__pill${match.id === activeId ? " is-active" : ""}${match.event ? " match-nav__pill--event" : ""}`}
-              aria-pressed={match.id === activeId}
-              onClick={() => onChange(match.id)}
-              title={match.event ? `${match.label} · ${match.event}${match.minutes && match.minutes < 90 ? ` · ${match.minutes}'` : ""}` : match.label}
-            >
-              {match.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={match.logo} alt="" className="club-logo club-logo--pill" />
-              ) : null}
-              {match.shortLabel}
-            </button>
-          ))}
+        <div
+          className={`match-nav__pills${canScrollBack ? " can-back" : ""}${canScrollForward ? " can-forward" : ""}`}
+          ref={pillsRef}
+        >
+          {groups.map((group) =>
+            group.event ? (
+              <span
+                key={group.items[0].id}
+                className="match-nav__event"
+                role="group"
+                aria-label={`${group.event} matches`}
+              >
+                <span className="match-nav__event-tag">{group.event}</span>
+                {group.items.map(renderPill)}
+              </span>
+            ) : (
+              group.items.map(renderPill)
+            ),
+          )}
         </div>
         <button
           type="button"
           className="match-nav__arrow"
-          onClick={() => onChange(matches[index + 1].id)}
-          disabled={index < 0 || index === matches.length - 1}
-          aria-label="Next match"
+          onClick={() => scrollBy(1)}
+          disabled={!canScrollForward}
+          aria-label="Scroll matches forward"
         >
           <span aria-hidden="true">›</span>
         </button>
@@ -639,7 +698,8 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
     if (festMode === "perGame") return { ...perGameMatch(base), label: "Fest · Per game" };
     return base;
   }, [festMatches, festMode]);
-  const initialMatchId = matches[0]?.id ?? "";
+  // Open on the latest match.
+  const initialMatchId = matches[matches.length - 1]?.id ?? "";
   const [matchId, setMatchId] = useState(initialMatchId);
   const selectedMatch = options.find((match) => match.id === matchId) ?? options[0];
   const shortMatch = Boolean(selectedMatch?.minutes && selectedMatch.minutes < 90);
