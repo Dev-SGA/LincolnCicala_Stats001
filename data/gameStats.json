@@ -401,6 +401,58 @@
         { "label": "Lost plays final third", "url": "https://drive.google.com/file/d/1JVQLcMJX_vvxl4Xr9Wdl6Oiq3jO6SxXs/view?usp=drive_link" },
         { "label": "Progressive play in possession", "url": "https://drive.google.com/file/d/1_NKKstFY6q_kzeBU9IF9v1doDRI2E5Ob/view?usp=drive_link" }
       ]
+    },
+    {
+      "id": "seattle-sounders",
+      "event": "Fest",
+      "kind": "session",
+      "label": "vs Seattle Sounders FC (Fest)",
+      "shortLabel": "Seattle Sounders",
+      "logo": "/clubs/seattle-sounders.png",
+      "minutes": 60,
+      "summary": { "passes": 26, "accurate": 21, "inaccurate": 5, "keyPasses": 3, "offensiveWon": 3, "offensiveLost": 3, "interceptions": 9, "recoveries": 7, "goals": 0, "assists": 0 },
+      "carries": { "total": 6, "inTransition": 4, "inPossession": 2, "transitionPositive": 4, "possessionPositive": 1, "videoLink": "" },
+      "finalThirdActions": { "total": 12, "positive": 3, "neutral": 7, "lost": 2, "shots": 0, "passWithShotOpportunity": 3, "videoLink": "" },
+      "videos": []
+    },
+    {
+      "id": "fc-dallas",
+      "event": "Fest",
+      "kind": "session",
+      "label": "vs FC Dallas (Fest)",
+      "shortLabel": "FC Dallas",
+      "logo": "/clubs/fc-dallas.png",
+      "minutes": 45,
+      "summary": { "passes": 30, "accurate": 23, "inaccurate": 7, "keyPasses": 1, "offensiveWon": 1, "offensiveLost": 1, "interceptions": 1, "recoveries": 1, "goals": 0, "assists": 0 },
+      "carries": { "total": 1, "inTransition": 1, "inPossession": 0, "transitionPositive": 1, "possessionPositive": 0, "videoLink": "" },
+      "finalThirdActions": { "total": 12, "positive": 2, "neutral": 8, "lost": 2, "shots": 1, "passWithShotOpportunity": 1, "videoLink": "" },
+      "videos": []
+    },
+    {
+      "id": "orlando-city",
+      "event": "Fest",
+      "kind": "session",
+      "label": "vs Orlando City SC (Fest)",
+      "shortLabel": "Orlando City",
+      "logo": "/clubs/orlando-city.png",
+      "minutes": 60,
+      "summary": { "passes": 24, "accurate": 19, "inaccurate": 5, "keyPasses": 0, "offensiveWon": 0, "offensiveLost": 3, "interceptions": 6, "recoveries": 6, "goals": 0, "assists": 0 },
+      "carries": { "total": 2, "inTransition": 2, "inPossession": 0, "transitionPositive": 2, "possessionPositive": 0, "videoLink": "" },
+      "finalThirdActions": { "total": 12, "positive": 4, "neutral": 6, "lost": 2, "shots": 1, "passWithShotOpportunity": 0, "videoLink": "" },
+      "videos": []
+    },
+    {
+      "id": "cf-montreal",
+      "event": "Fest",
+      "kind": "session",
+      "label": "vs CF Montréal (Fest)",
+      "shortLabel": "CF Montréal",
+      "logo": "/clubs/cf-montreal.png",
+      "minutes": 60,
+      "summary": { "passes": 34, "accurate": 26, "inaccurate": 8, "keyPasses": 3, "offensiveWon": 4, "offensiveLost": 7, "interceptions": 2, "recoveries": 4, "goals": 0, "assists": 0 },
+      "carries": { "total": 3, "inTransition": 1, "inPossession": 2, "transitionPositive": 1, "possessionPositive": 1, "videoLink": "" },
+      "finalThirdActions": { "total": 16, "positive": 4, "neutral": 9, "lost": 3, "shots": 1, "passWithShotOpportunity": 3, "videoLink": "" },
+      "videos": []
     }
   ]
 }

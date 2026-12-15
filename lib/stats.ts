@@ -53,6 +53,14 @@ export type MatchStats = {
   games?: number;
   /** Season numbers divided by the games played. */
   perGame?: boolean;
+  /** Averages are per 90 minutes played instead of per game. */
+  per90?: boolean;
+  /** Tournament or event the match belongs to. */
+  event?: string;
+  /** Minutes played, when shorter than a full match. */
+  minutes?: number;
+  /** Numbers projected to a full match. */
+  projected?: boolean;
   summary?: MatchSummary;
   /** Games that contributed summary data (Season only). */
   summaryGames?: number;
@@ -87,6 +95,7 @@ export type GameStats = {
     fileSlug?: string;
     games?: number;
     perGame?: boolean;
+    per90?: boolean;
     summaryGames?: number;
   };
   player: StatsReport["player"];
@@ -218,15 +227,97 @@ export function perGameMatch(season: MatchStats): MatchStats {
   };
 }
 
+/** Match numbers projected to a full game from the minutes actually played, rounded to whole numbers. */
+export function projectedMatch(match: MatchStats, targetMinutes = 90): MatchStats {
+  const minutes = match.minutes ?? targetMinutes;
+  const factor = minutes > 0 ? targetMinutes / minutes : 1;
+  const r = (value: number) => Math.round(value * factor);
+  const { summary, carries, finalThirdActions: ft } = match;
+  const accurate = summary ? r(summary.accurate) : 0;
+  const inaccurate = summary ? r(summary.inaccurate) : 0;
+  const inTransition = r(carries.inTransition);
+  const inPossession = r(carries.inPossession);
+  const positive = r(ft.positive);
+  const neutral = r(ft.neutral);
+  const lost = r(ft.lost);
+  const optional = (value?: number) => (value != null ? r(value) : undefined);
+
+  return {
+    ...match,
+    label: `${match.label} · Proj. 90'`,
+    summary: summary
+      ? {
+          passes: accurate + inaccurate,
+          accurate,
+          inaccurate,
+          keyPasses: r(summary.keyPasses),
+          offensiveWon: r(summary.offensiveWon),
+          offensiveLost: r(summary.offensiveLost),
+          interceptions: r(summary.interceptions),
+          recoveries: r(summary.recoveries),
+          goals: r(summary.goals),
+          assists: r(summary.assists),
+        }
+      : undefined,
+    carries: {
+      ...carries,
+      total: inTransition + inPossession,
+      inTransition,
+      inPossession,
+      transitionPositive: Math.min(r(carries.transitionPositive), inTransition),
+      possessionPositive: Math.min(r(carries.possessionPositive), inPossession),
+    },
+    finalThirdActions: {
+      ...ft,
+      total: positive + neutral + lost,
+      positive,
+      neutral,
+      lost,
+      shots: r(ft.shots),
+      shotsOnTarget: optional(ft.shotsOnTarget),
+      shotsOffTarget: optional(ft.shotsOffTarget),
+      shotsInsideBox: optional(ft.shotsInsideBox),
+      shotsOutsideBox: optional(ft.shotsOutsideBox),
+      passWithShotOpportunity: r(ft.passWithShotOpportunity),
+    },
+    projected: true,
+  };
+}
+
+/** Combined numbers scaled to 90 minutes, using the minutes played in each match (90 when not recorded). */
+export function per90Match(combined: MatchStats, matches: MatchStats[]): MatchStats {
+  const minutes = matches.reduce((sum, match) => sum + (match.minutes ?? 90), 0);
+  const factor = minutes > 0 ? 90 / minutes : 0;
+
+  return {
+    ...combined,
+    label: `${combined.label} · Per 90'`,
+    summary: scaleNumbers(combined.summary, factor),
+    carries: scaleNumbers(combined.carries, factor),
+    finalThirdActions: scaleNumbers(combined.finalThirdActions, factor),
+    minutes,
+    perGame: true,
+    per90: true,
+  };
+}
+
+/** Caption suffix for combined numbers (Season or Fest). */
+export function combinedNote(games: number, perGame?: boolean, per90?: boolean): string {
+  if (per90) return `average per 90 minutes across ${games} matches`;
+  if (perGame) return `average per game across ${games} matches`;
+  return `${games} matches combined`;
+}
+
 export function toGameStats(report: StatsReport, match: MatchStats): GameStats {
   const games = match.games ?? 1;
   return {
     meta: {
       ...report.meta,
       subtitle: match.label,
-      fileSlug: `${report.meta.session}-${match.id}${match.perGame ? "-per-game" : ""}`,
+      fileSlug: `${report.meta.session}-${match.id}${match.per90 ? "-per-90" : match.perGame ? "-per-game" : ""}${match.projected ? "-proj-90" : ""}`,
       games,
       perGame: match.perGame,
+      per90: match.per90,
       summaryGames: match.summaryGames,
     },
     player: report.player,
@@ -262,6 +353,9 @@ export type ProgressPoint = {
   /** Success rate in percent (0-100), or a secondary count when rateIsPercent is false. */
   rate?: number;
   rateDetail?: string;
+  /** Minutes played, when shorter than a full match. */
+  minutes?: number;
+  event?: string;
 };
 
 export type ProgressMetric = {
@@ -282,6 +376,8 @@ export function progressMetrics(matches: MatchStats[]): ProgressMetric[] {
     label: match.label,
     shortLabel: match.shortLabel,
     logo: match.logo,
+    minutes: match.minutes,
+    event: match.event,
   });
   const rate = (good: number, total: number) => (total > 0 ? (good / total) * 100 : 0);
 

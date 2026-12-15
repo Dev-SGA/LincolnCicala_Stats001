@@ -7,6 +7,8 @@ type Focus = "volume" | "rate";
 type Pt = [number, number];
 
 const COLORS: Record<Focus, string> = { volume: "#5aa2e0", rate: "#3fb56b" };
+/** Light blue used for the Fest event band and short-match markers. */
+const FEST_COLOR = "#9fdcff";
 const PHASE_LABEL = {
   "build-up": "Build-Up",
   offensive: "Offensive Phase",
@@ -160,6 +162,14 @@ function TrendChart({ metric, focus }: { metric: ProgressMetric; focus: Focus })
     return best;
   })();
 
+  const eventSpans = points.reduce<{ event: string; from: number; to: number }[]>((spans, point, index) => {
+    if (!point.event) return spans;
+    const last = spans[spans.length - 1];
+    if (last && last.event === point.event && last.to === index - 1) last.to = index;
+    else spans.push({ event: point.event, from: index, to: index });
+    return spans;
+  }, []);
+
   const hovered = hover != null ? points[hover] : null;
   const tipFlip = hover != null && xAt(hover) > W * 0.55;
 
@@ -180,11 +190,29 @@ function TrendChart({ metric, focus }: { metric: ProgressMetric; focus: Focus })
               <stop offset="100%" stopColor={COLORS[s.key]} stopOpacity={0} />
             </linearGradient>
           ))}
+          <linearGradient id={`${uid}-event`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={FEST_COLOR} stopOpacity={0.14} />
+            <stop offset="100%" stopColor={FEST_COLOR} stopOpacity={0.03} />
+          </linearGradient>
           <linearGradient id={`${uid}-band`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#ffffff" stopOpacity={0} />
             <stop offset="100%" stopColor="#ffffff" stopOpacity={0.07} />
           </linearGradient>
         </defs>
+
+        {eventSpans.map((span) => {
+          const x1 = Math.max(margin.left, xAt(span.from) - colW / 2);
+          const x2 = Math.min(W - margin.right, xAt(span.to) + colW / 2);
+          return (
+            <g key={`${span.event}-${span.from}`} pointerEvents="none">
+              <rect x={x1} y={margin.top - 14} width={x2 - x1} height={innerH + 14 + 58} rx={10} fill={`url(#${uid}-event)`} />
+              <rect x={x1} y={margin.top - 14} width={x2 - x1} height={1.5} fill={FEST_COLOR} opacity={0.6} />
+              <text x={(x1 + x2) / 2} y={margin.top - 3} textAnchor="middle" className="prog-event" fill={FEST_COLOR}>
+                {span.event}
+              </text>
+            </g>
+          );
+        })}
 
         {hover != null ? (
           <rect
@@ -362,6 +390,18 @@ function TrendChart({ metric, focus }: { metric: ProgressMetric; focus: Focus })
                   opacity={hover == null || active ? 1 : 0.5}
                 />
               ) : null}
+              {point.minutes != null && point.minutes < 90 ? (
+                <text
+                  x={cx + 15}
+                  y={baseY + 15}
+                  textAnchor="middle"
+                  className="prog-minutes"
+                  fill={FEST_COLOR}
+                  opacity={hover == null || active ? 1 : 0.5}
+                >
+                  *
+                </text>
+              ) : null}
               <rect
                 data-hit=""
                 x={cx - colW / 2}
@@ -394,6 +434,8 @@ function TrendChart({ metric, focus }: { metric: ProgressMetric; focus: Focus })
               <p className="prog-tip__title">{hovered.label}</p>
               <p className="prog-tip__sub">
                 Match {hover + 1} of {count}
+                {hovered.event ? ` · ${hovered.event}` : ""}
+                {hovered.minutes != null && hovered.minutes < 90 ? ` · played ${hovered.minutes}'` : ""}
               </p>
             </div>
           </div>
@@ -561,7 +603,7 @@ export function ProgressView({ matches, initialFocus = "volume" }: { matches: Ma
       <p className="progress__note">
         Volume is the raw count per match; rate is the percentage split (success rate or share of the total).
         The dotted line marks the average of the highlighted series. Only metrics recorded in every match are
-        shown.
+        shown. <span className="progress__note-star">*</span> played fewer than 90 minutes.
       </p>
     </section>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AthleteProfileCard } from "@/components/AthleteProfileCard";
 import { ExportPdfButton } from "@/components/ExportPdfButton";
 import { VideoLinksProvider } from "@/components/VideoLinksContext";
@@ -16,9 +16,12 @@ import { ProgressView } from "@/components/ProgressView";
 import { BRAND, carryProgressiveRateColor } from "@/lib/brand";
 import {
   clipUrl,
+  combinedNote,
   formatCount,
   getFinalThirdBreakdown,
+  per90Match,
   perGameMatch,
+  projectedMatch,
   seasonMatch,
   toGameStats,
   type GameStats,
@@ -320,6 +323,7 @@ function CountStat({
   titleHref,
   games,
   perGame,
+  per90,
 }: {
   label: string;
   value: number;
@@ -329,9 +333,9 @@ function CountStat({
   titleHref?: string;
   games?: number;
   perGame?: boolean;
+  per90?: boolean;
 }) {
-  const seasonCaption =
-    games && games > 1 ? `${caption} · ${perGame ? `average per game across ${games} matches` : `${games} matches combined`}` : caption;
+  const seasonCaption = games && games > 1 ? `${caption} · ${combinedNote(games, perGame, per90)}` : caption;
 
   return (
     <div className={`metric-card metric-card--compact${highlight ? " metric-card--highlight" : ""}`}>
@@ -348,12 +352,21 @@ function CountStat({
   );
 }
 
-type SeasonMode = "total" | "perGame";
+type SeasonMode = "total" | "perGame" | "per90";
 
-function SeasonModeToggle({ mode, onChange }: { mode: SeasonMode; onChange: (mode: SeasonMode) => void }) {
+function SeasonModeToggle({
+  mode,
+  onChange,
+  withPer90 = false,
+}: {
+  mode: SeasonMode;
+  onChange: (mode: SeasonMode) => void;
+  withPer90?: boolean;
+}) {
   const items: { id: SeasonMode; label: string }[] = [
     { id: "total", label: "Total" },
     { id: "perGame", label: "Per game" },
+    ...(withPer90 ? [{ id: "per90" as const, label: "Per 90'" }] : []),
   ];
 
   return (
@@ -403,9 +416,10 @@ function MatchSwitcher({
             <button
               key={match.id}
               type="button"
-              className={`match-nav__pill${match.id === activeId ? " is-active" : ""}`}
+              className={`match-nav__pill${match.id === activeId ? " is-active" : ""}${match.event ? " match-nav__pill--event" : ""}`}
               aria-pressed={match.id === activeId}
               onClick={() => onChange(match.id)}
+              title={match.event ? `${match.label} · ${match.event}${match.minutes && match.minutes < 90 ? ` · ${match.minutes}'` : ""}` : match.label}
             >
               {match.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -467,7 +481,7 @@ function buildTopics(stats: GameStats, isSeason: boolean): Topic[] {
             </ClipAnchor>
           )}
           <p className="metric-card__caption">
-            {games && games > 1 ? (meta.perGame ? `Average carries per game across ${games} matches` : `Carries tracked across ${games} matches`) : "Carries tracked in the match"}
+            {games && games > 1 ? (meta.per90 ? `Average carries per 90 minutes across ${games} matches` : meta.perGame ? `Average carries per game across ${games} matches` : `Carries tracked across ${games} matches`) : "Carries tracked in the match"}
           </p>
         </div>,
         <SplitMeter
@@ -583,6 +597,7 @@ function buildTopics(stats: GameStats, isSeason: boolean): Topic[] {
                   titleHref={shotsClip}
                   games={games}
                   perGame={meta.perGame}
+                  per90={meta.per90}
                 />,
                 <CountStat
                   key="key-passes"
@@ -594,6 +609,7 @@ function buildTopics(stats: GameStats, isSeason: boolean): Topic[] {
                   titleHref={keyPassesClip}
                   games={games}
                   perGame={meta.perGame}
+                  per90={meta.per90}
                 />,
               ]}
             />
@@ -608,17 +624,31 @@ function buildTopics(stats: GameStats, isSeason: boolean): Topic[] {
 
 export function GameStatsReport({ report }: GameStatsReportProps) {
   const { player, meta, matches } = report;
-  const [tab, setTab] = useState<"match" | "progress">("match");
+  const [tab, setTab] = useState<"match" | "fest" | "progress">("match");
   const [seasonMode, setSeasonMode] = useState<SeasonMode>("total");
+  const [festMode, setFestMode] = useState<SeasonMode>("total");
   const options = useMemo(() => {
     const season = seasonMatch(matches);
     return [...matches, seasonMode === "perGame" ? perGameMatch(season) : season];
   }, [matches, seasonMode]);
+  const festMatches = useMemo(() => matches.filter((item) => item.event === "Fest"), [matches]);
+  const fest = useMemo(() => {
+    if (festMatches.length === 0) return null;
+    const base: MatchStats = { ...seasonMatch(festMatches), id: "fest", label: "Fest", shortLabel: "Fest" };
+    if (festMode === "per90") return per90Match(base, festMatches);
+    if (festMode === "perGame") return { ...perGameMatch(base), label: "Fest · Per game" };
+    return base;
+  }, [festMatches, festMode]);
   const initialMatchId = matches[0]?.id ?? "";
   const [matchId, setMatchId] = useState(initialMatchId);
-  const activeMatch = options.find((match) => match.id === matchId) ?? options[0];
+  const selectedMatch = options.find((match) => match.id === matchId) ?? options[0];
+  const shortMatch = Boolean(selectedMatch?.minutes && selectedMatch.minutes < 90);
+  const [projected, setProjected] = useState(shortMatch);
+  useEffect(() => setProjected(shortMatch), [selectedMatch?.id, shortMatch]);
+  const displayMatch = selectedMatch && shortMatch && projected ? projectedMatch(selectedMatch) : selectedMatch;
+  const activeMatch = tab === "fest" && fest ? fest : displayMatch;
   const stats = useMemo(() => (activeMatch ? toGameStats(report, activeMatch) : null), [report, activeMatch]);
-  const isSeason = activeMatch?.id === "season";
+  const isSeason = activeMatch?.id === "season" || activeMatch?.id === "fest";
   const topics = useMemo(() => (stats ? buildTopics(stats, isSeason) : []), [stats, isSeason]);
 
   if (!stats || !activeMatch) {
@@ -644,7 +674,7 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={stats.match.logo} alt="" className="club-logo club-logo--meta" />
               ) : null}
-              {tab === "progress" ? "Progress across matches" : stats.match.label}
+              {tab === "progress" ? "Progress across matches" : tab === "fest" ? `Fest · ${festMatches.length} matches` : stats.match.label}
             </p>
           </div>
         </header>
@@ -660,6 +690,7 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
                 {(
                   [
                     { id: "match", label: "Match" },
+                    ...(fest ? [{ id: "fest", label: "Fest" } as const] : []),
                     { id: "progress", label: "Progress" },
                   ] as const
                 ).map((item) => (
@@ -668,7 +699,7 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
                     type="button"
                     role="tab"
                     aria-selected={tab === item.id}
-                    className={`match-nav__pill${tab === item.id ? " is-active" : ""}`}
+                    className={`match-nav__pill${tab === item.id ? " is-active" : ""}${item.id === "fest" ? " match-nav__pill--fest" : ""}`}
                     onClick={() => setTab(item.id)}
                   >
                     {item.label}
@@ -677,13 +708,45 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
               </div>
               {tab === "progress" ? (
                 <ProgressView matches={matches} />
+              ) : tab === "fest" && fest ? (
+                <>
+                  <div className="fest-banner">
+                    <span className="fest-banner__label">
+                      Fest · {festMatches.length} matches combined
+                      {fest.minutes ? <span className="fest-banner__minutes"> · {festMatches.reduce((sum, item) => sum + (item.minutes ?? 90), 0)}&apos; played</span> : null}
+                    </span>
+                    <span className="fest-banner__logos">
+                      {festMatches.map((item) => (
+                        <span key={item.id} className="fest-banner__team">
+                          {item.logo ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={item.logo} alt="" className="club-logo" />
+                          ) : null}
+                          {item.shortLabel}
+                          {item.minutes && item.minutes < 90 ? <span className="fest-banner__minutes">{item.minutes}&apos;</span> : null}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                  <div className="match-nav match-nav--season">
+                    <SeasonModeToggle mode={festMode} onChange={setFestMode} withPer90 />
+                  </div>
+                  <CountDecimalsProvider value={Boolean(stats.meta.perGame)}>
+                    <TopicsBoard topics={topics} heading="Fest breakdown" />
+                  </CountDecimalsProvider>
+                </>
               ) : (
                 <>
-                  <MatchSwitcher matches={options} activeId={activeMatch.id} onChange={setMatchId}>
-                    {isSeason ? <SeasonModeToggle mode={seasonMode} onChange={setSeasonMode} /> : null}
+                  <MatchSwitcher matches={options} activeId={selectedMatch.id} onChange={setMatchId}>
+                    {selectedMatch.id === "season" ? <SeasonModeToggle mode={seasonMode} onChange={setSeasonMode} /> : null}
                   </MatchSwitcher>
                   <CountDecimalsProvider value={Boolean(stats.meta.perGame)}>
-                    <TopicsBoard topics={topics} />
+                    <TopicsBoard
+                      topics={topics}
+                      minutes={selectedMatch.minutes}
+                      projected={projected}
+                      onProjectedChange={setProjected}
+                    />
                   </CountDecimalsProvider>
                 </>
               )}
