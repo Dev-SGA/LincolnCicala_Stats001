@@ -424,7 +424,7 @@
       "logo": "/clubs/seattle-sounders.png",
       "minutes": 60,
       "summary": { "passes": 26, "accurate": 21, "inaccurate": 5, "keyPasses": 3, "offensiveWon": 4, "offensiveLost": 3, "interceptions": 9, "recoveries": 7, "goals": 0, "assists": 1 },
-      "carries": { "total": 6, "inTransition": 2, "inPossession": 4, "transitionPositive": 2, "possessionPositive": 3, "videoLink": "" },
+      "carries": { "total": 7, "inTransition": 3, "inPossession": 4, "transitionPositive": 2, "possessionPositive": 3, "videoLink": "" },
       "finalThirdActions": { "total": 12, "positive": 3, "neutral": 7, "lost": 2, "shots": 0, "passWithShotOpportunity": 3, "videoLink": "" },
       "videos": []
     },
