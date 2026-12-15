@@ -417,10 +417,18 @@ function MatchSwitcher({
     };
   }, [matches.length]);
 
+  const firstScroll = useRef(true);
+
   useEffect(() => {
     const el = pillsRef.current;
     const active = el?.querySelector<HTMLElement>(".match-nav__pill.is-active");
     if (!el || !active) return;
+    if (firstScroll.current) {
+      firstScroll.current = false;
+      // Opening view: show the end of the bar, so the latest match and Season are both in sight.
+      el.scrollTo({ left: el.scrollWidth, behavior: "instant" });
+      return;
+    }
     const box = el.getBoundingClientRect();
     const pill = active.getBoundingClientRect();
     if (pill.left < box.left + 24) el.scrollBy({ left: pill.left - box.left - 24 });
