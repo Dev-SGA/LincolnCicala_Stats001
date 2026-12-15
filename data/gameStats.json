@@ -413,7 +413,18 @@
       "summary": { "passes": 34, "accurate": 26, "inaccurate": 8, "keyPasses": 3, "offensiveWon": 4, "offensiveLost": 7, "interceptions": 2, "recoveries": 4, "goals": 0, "assists": 0 },
       "carries": { "total": 3, "inTransition": 1, "inPossession": 2, "transitionPositive": 1, "possessionPositive": 1, "videoLink": "" },
       "finalThirdActions": { "total": 16, "positive": 4, "neutral": 9, "lost": 3, "shots": 1, "passWithShotOpportunity": 3, "videoLink": "" },
-      "videos": []
+      "videos": [
+        { "label": "Shots", "url": "https://drive.google.com/file/d/1PmJgPxKC43OFjWhTturA0K2zgc1pWqeO/view?usp=drive_link" },
+        { "label": "Recoveries", "url": "https://drive.google.com/file/d/1baw5TU0muhaX_232QQuVfRZaGk6qjkhF/view?usp=drive_link" },
+        { "label": "Progressive plays Final third", "url": "https://drive.google.com/file/d/1mNVSNjiy4q9njHf1O6mimRmfBAYMkwX7/view?usp=drive_link" },
+        { "label": "Progressive plays in transition", "url": "https://drive.google.com/file/d/1cDHwPUpNX20_-Erx9dacTy9qv0FUxqkC/view?usp=drive_link" },
+        { "label": "Progressive play in possession", "url": "https://drive.google.com/file/d/1rJRmyN4O-YuFB87QHM1jcnvbkederqLt/view?usp=drive_link" },
+        { "label": "Off. Duels Won", "url": "https://drive.google.com/file/d/1wLvcKf2U-eYyGwItnkALX9wqcQ9pcvY_/view?usp=drive_link" },
+        { "label": "Off. Duels Lost", "url": "https://drive.google.com/file/d/1UsViOKhpjvfJIK1n7tYpOYk3qRZeTf3R/view?usp=drive_link" },
+        { "label": "Lost plays final third", "url": "https://drive.google.com/file/d/1zawVT0zu_bfDA0wqPzynFTwaz3xO5rQV/view?usp=drive_link" },
+        { "label": "Key passes", "url": "https://drive.google.com/file/d/17zuC071GNXU0-ixucKmdKjyxjk1GS-Xp/view?usp=drive_link" },
+        { "label": "Interceptions", "url": "https://drive.google.com/file/d/1syjz6NvRH5Yn5laF6qX15_D8IfirIXt4/view?usp=drive_link" }
+      ]
     },
     {
       "id": "seattle-sounders",
