@@ -460,7 +460,15 @@
       "summary": { "passes": 24, "accurate": 19, "inaccurate": 5, "keyPasses": 0, "offensiveWon": 0, "offensiveLost": 3, "interceptions": 6, "recoveries": 6, "goals": 0, "assists": 0 },
       "carries": { "total": 2, "inTransition": 2, "inPossession": 0, "transitionPositive": 2, "possessionPositive": 0, "videoLink": "" },
       "finalThirdActions": { "total": 12, "positive": 4, "neutral": 6, "lost": 2, "shots": 1, "passWithShotOpportunity": 0, "videoLink": "" },
-      "videos": []
+      "videos": [
+        { "label": "Shots", "url": "https://drive.google.com/file/d/14y8FUcET42qeDFjxmWglHmtR5R5mQ6Pj/view?usp=drive_link" },
+        { "label": "Recoveries", "url": "https://drive.google.com/file/d/1ZC1XsxNqL-GT3g0F-f40V6kS23AWyV_6/view?usp=drive_link" },
+        { "label": "Progressive plays Final third", "url": "https://drive.google.com/file/d/1dqt8afnX8qnXX4Kv_3wwUDJCeMwKseLm/view?usp=drive_link" },
+        { "label": "Progressive plays in transition", "url": "https://drive.google.com/file/d/1MiKu46z5wooCIV-7yVyXv4nuX5S1P6tz/view?usp=drive_link" },
+        { "label": "Off. Duels Lost", "url": "https://drive.google.com/file/d/16pzBbD57gSBoHzVtltB9J5Sbg-hvicLy/view?usp=drive_link" },
+        { "label": "Lost plays final third", "url": "https://drive.google.com/file/d/16zH3XwqpyEvYcFltMOb3lPuy3L0bhJw6/view?usp=drive_link" },
+        { "label": "Interceptions", "url": "https://drive.google.com/file/d/1bDmWR1AsqlwD7dJ9kzCqXMP1vawF8MSt/view?usp=drive_link" }
+      ]
     },
     {
       "id": "fc-dallas",
