@@ -480,17 +480,23 @@ export function progressMetrics(matches: MatchStats[]): ProgressMetric[] {
       })),
     },
     {
-      id: "key-passes-shots",
-      title: "Key Passes & Shots",
+      id: "key-passes",
+      title: "Key Passes",
       phase: "final-third",
       volumeLabel: "Key Passes",
-      rateLabel: "Shots",
-      rateIsPercent: false,
       points: matches.map((match) => ({
         ...base(match),
         volume: match.summary?.keyPasses ?? match.finalThirdActions.passWithShotOpportunity,
-        rate: match.finalThirdActions.shots,
-        rateDetail: `${match.finalThirdActions.shots} shots`,
+      })),
+    },
+    {
+      id: "shots",
+      title: "Shots",
+      phase: "final-third",
+      volumeLabel: "Shots",
+      points: matches.map((match) => ({
+        ...base(match),
+        volume: match.finalThirdActions.shots,
       })),
     },
   ];
