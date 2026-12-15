@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
-import { formatCount, progressMetrics, type MatchStats, type ProgressMetric } from "@/lib/stats";
+import { useId, useMemo, useState } from "react";
+import { formatCount, progressMetrics, projectedMatch, type MatchStats, type ProgressMetric } from "@/lib/stats";
 
 type Focus = "volume" | "rate";
 type Pt = [number, number];
@@ -435,7 +435,9 @@ function TrendChart({ metric, focus }: { metric: ProgressMetric; focus: Focus })
               <p className="prog-tip__sub">
                 Match {hover + 1} of {count}
                 {hovered.event ? ` · ${hovered.event}` : ""}
-                {hovered.minutes != null && hovered.minutes < 90 ? ` · played ${hovered.minutes}'` : ""}
+                {hovered.minutes != null && hovered.minutes < 90
+                  ? ` · played ${hovered.minutes}'${hovered.projected ? " · projected to 90'" : ""}`
+                  : ""}
               </p>
             </div>
           </div>
@@ -563,9 +565,22 @@ function MetricCard({
   );
 }
 
+type FestScale = "played" | "p90";
+
 export function ProgressView({ matches, initialFocus = "volume" }: { matches: MatchStats[]; initialFocus?: Focus }) {
   const [focus, setFocus] = useState<Focus>(initialFocus);
-  const metrics = progressMetrics(matches);
+  const [festScale, setFestScale] = useState<FestScale>("played");
+  const hasShortFest = matches.some((match) => match.event === "Fest" && match.minutes != null && match.minutes < 90);
+  const shown = useMemo(
+    () =>
+      festScale === "p90"
+        ? matches.map((match) =>
+            match.event === "Fest" && match.minutes != null && match.minutes < 90 ? projectedMatch(match) : match,
+          )
+        : matches,
+    [matches, festScale],
+  );
+  const metrics = progressMetrics(shown);
 
   return (
     <section className="progress" aria-label="Progress across matches">
@@ -576,20 +591,40 @@ export function ProgressView({ matches, initialFocus = "volume" }: { matches: Ma
             Match-by-match trend · {matches.length} {matches.length === 1 ? "match" : "matches"}
           </p>
         </div>
-        <div className="progress__focus" role="group" aria-label="Highlight">
-          <span className="progress__focus-label">Highlight</span>
-          <div className="match-nav__pills">
-            {(["volume", "rate"] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`match-nav__pill${focus === key ? " is-active" : ""}`}
-                aria-pressed={focus === key}
-                onClick={() => setFocus(key)}
-              >
-                {key === "volume" ? "Volume" : "Rate"}
-              </button>
-            ))}
+        <div className="progress__controls">
+          {hasShortFest ? (
+            <div className="progress__focus" role="group" aria-label="Fest matches">
+              <span className="progress__focus-label progress__focus-label--fest">Fest</span>
+              <div className="match-nav__pills">
+                {(["played", "p90"] as const).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`match-nav__pill${festScale === key ? " is-active" : ""}`}
+                    aria-pressed={festScale === key}
+                    onClick={() => setFestScale(key)}
+                  >
+                    {key === "played" ? "Played" : "P90"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="progress__focus" role="group" aria-label="Highlight">
+            <span className="progress__focus-label">Highlight</span>
+            <div className="match-nav__pills">
+              {(["volume", "rate"] as const).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`match-nav__pill${focus === key ? " is-active" : ""}`}
+                  aria-pressed={focus === key}
+                  onClick={() => setFocus(key)}
+                >
+                  {key === "volume" ? "Volume" : "Rate"}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -603,7 +638,8 @@ export function ProgressView({ matches, initialFocus = "volume" }: { matches: Ma
       <p className="progress__note">
         Volume is the raw count per match; rate is the percentage split (success rate or share of the total).
         The dotted line marks the average of the highlighted series. Only metrics recorded in every match are
-        shown. <span className="progress__note-star">*</span> played fewer than 90 minutes.
+        shown. <span className="progress__note-star">*</span> played fewer than 90 minutes; with Fest on P90, those Fest
+        matches are projected to 90 minutes.
       </p>
     </section>
   );

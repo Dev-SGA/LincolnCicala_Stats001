@@ -2830,3 +2830,16 @@ a.pass-row__value:hover {
 .match-nav__session .match-nav__arrow {
   flex: 0 0 auto;
 }
+
+/* ---------- Progress: Fest played / P90 ---------- */
+
+.progress__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.progress__focus-label--fest {
+  color: var(--tone-fest);
+}
