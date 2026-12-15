@@ -437,7 +437,17 @@
       "summary": { "passes": 26, "accurate": 21, "inaccurate": 5, "keyPasses": 3, "offensiveWon": 4, "offensiveLost": 3, "interceptions": 7, "recoveries": 7, "goals": 0, "assists": 1 },
       "carries": { "total": 7, "inTransition": 3, "inPossession": 4, "transitionPositive": 2, "possessionPositive": 3, "videoLink": "" },
       "finalThirdActions": { "total": 12, "positive": 3, "neutral": 7, "lost": 2, "shots": 0, "passWithShotOpportunity": 3, "videoLink": "" },
-      "videos": []
+      "videos": [
+        { "label": "Recoveries", "url": "https://drive.google.com/file/d/1P9EuxerF6XFfEBsM0xMUgQfcKI4-SUQY/view?usp=drive_link" },
+        { "label": "Progressive plays Final third", "url": "https://drive.google.com/file/d/1Y9wfHWCSqHi5Huw5DPgJpLflVYk0JjWc/view?usp=drive_link" },
+        { "label": "Progressive plays in transition", "url": "https://drive.google.com/file/d/166Lcnz7zrlbQhLohnf9wcbsCXcFtUsgl/view?usp=drive_link" },
+        { "label": "Progressive play in possession", "url": "https://drive.google.com/file/d/1nPLr4tK-YTnycy_3a_9zUSpP1yMJ4ZXQ/view?usp=drive_link" },
+        { "label": "Off. Duels Won", "url": "https://drive.google.com/file/d/1gxJe6UuV0j9BFDAEft5zUR5BDZamLmOJ/view?usp=drive_link" },
+        { "label": "Off. Duels Lost", "url": "https://drive.google.com/file/d/1W1tJzON0Jhf1gniw0XHZn35_kmQbxN9b/view?usp=drive_link" },
+        { "label": "Lost plays final third", "url": "https://drive.google.com/file/d/1WD4JB4kHuf2-7FzmkaiumbhxEN1h57c5/view?usp=drive_link" },
+        { "label": "Key passes", "url": "https://drive.google.com/file/d/1GtjQdLA9dO3zCrimvr2lqLumSvKFekjC/view?usp=drive_link" },
+        { "label": "Interceptions", "url": "https://drive.google.com/file/d/1nV-JbUIJAv9jTyMVL1uBgEuk2vkg5-d8/view?usp=drive_link" }
+      ]
     },
     {
       "id": "orlando-city",
