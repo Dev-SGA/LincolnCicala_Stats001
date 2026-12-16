@@ -719,8 +719,9 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
   const [matchId, setMatchId] = useState(initialMatchId);
   const selectedMatch = options.find((match) => match.id === matchId) ?? options[0];
   const shortMatch = Boolean(selectedMatch?.minutes && selectedMatch.minutes < 90);
-  const [projected, setProjected] = useState(shortMatch);
-  useEffect(() => setProjected(shortMatch), [selectedMatch?.id, shortMatch]);
+  // Short matches open on the minutes actually played; 90' is opt-in.
+  const [projected, setProjected] = useState(false);
+  useEffect(() => setProjected(false), [selectedMatch?.id]);
   const displayMatch = selectedMatch && shortMatch && projected ? projectedMatch(selectedMatch) : selectedMatch;
   const activeMatch = tab === "fest" && fest ? fest : displayMatch;
   const stats = useMemo(() => (activeMatch ? toGameStats(report, activeMatch) : null), [report, activeMatch]);
