@@ -7,7 +7,7 @@ import { StatsGamePdfSheet } from "@/components/StatsGamePdfSheet";
 import { useVideoLinks } from "@/components/VideoLinksContext";
 import { BRAND } from "@/lib/brand";
 import { exportStatsSlidesToPdf } from "@/lib/exportPdf";
-import type { GameStats } from "@/lib/stats";
+import { isCombinedClipHref, type GameStats } from "@/lib/stats";
 
 type ExportPdfButtonProps = {
   stats: GameStats;
@@ -27,7 +27,9 @@ export function ExportPdfButton({ stats }: ExportPdfButtonProps) {
     document.body.appendChild(host);
 
     const origin = window.location.origin;
-    const exportStats = mergeIntoStats(stats);
+    // Combined (Fest) play icons open an in-app match picker; the PDF leaves them out.
+    const merged = mergeIntoStats(stats);
+    const exportStats = { ...merged, videos: merged.videos?.filter((video) => !isCombinedClipHref(video.url)) };
     const root = createRoot(host);
 
     try {

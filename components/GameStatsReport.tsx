@@ -13,10 +13,12 @@ import { OutcomeCard } from "@/components/OutcomeCard";
 import { StatsSummaryBoard } from "@/components/StatsSummaryBoard";
 import { TopicsBoard, type Topic } from "@/components/TopicsBoard";
 import { ProgressView } from "@/components/ProgressView";
+import { ClipPicker } from "@/components/ClipPicker";
 import { BRAND, carryProgressiveRateColor } from "@/lib/brand";
 import {
   clipUrl,
   combinedNote,
+  combinedVideos,
   formatCount,
   getFinalThirdBreakdown,
   per90Match,
@@ -701,7 +703,13 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
   const festMatches = useMemo(() => matches.filter((item) => item.event === "Fest"), [matches]);
   const fest = useMemo(() => {
     if (festMatches.length === 0) return null;
-    const base: MatchStats = { ...seasonMatch(festMatches), id: "fest", label: "Fest", shortLabel: "Fest" };
+    const base: MatchStats = {
+      ...seasonMatch(festMatches),
+      id: "fest",
+      label: "Fest",
+      shortLabel: "Fest",
+      videos: combinedVideos(festMatches),
+    };
     if (festMode === "per90") return per90Match(base, festMatches);
     if (festMode === "perGame") return { ...perGameMatch(base), label: "Fest · Per game" };
     return base;
@@ -802,6 +810,7 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
                   <CountDecimalsProvider value={Boolean(stats.meta.perGame)}>
                     <TopicsBoard topics={topics} heading="Fest breakdown" />
                   </CountDecimalsProvider>
+                  <ClipPicker matches={festMatches} />
                 </>
               ) : (
                 <>

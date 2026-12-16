@@ -339,6 +339,39 @@ export function clipUrl(videos: { label: string; url: string }[] | undefined, ..
   return videos.find((video) => keys.has(normalize(video.label)))?.url;
 }
 
+/** In a combined view (Fest) a play icon points at a clip name; a picker then lists each match's clip. */
+export const COMBINED_CLIP_PREFIX = "#match-clip:";
+
+export function isCombinedClipHref(href: string | undefined): boolean {
+  return href?.startsWith(COMBINED_CLIP_PREFIX) ?? false;
+}
+
+const normalizeClipLabel = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** One entry per clip label recorded with a link in at least one of the matches. */
+export function combinedVideos(matches: MatchStats[]): { label: string; url: string }[] {
+  const seen = new Map<string, string>();
+  for (const match of matches) {
+    for (const video of match.videos ?? []) {
+      const key = normalizeClipLabel(video.label);
+      if (video.url && !seen.has(key)) seen.set(key, video.label);
+    }
+  }
+  return [...seen.values()].map((label) => ({ label, url: COMBINED_CLIP_PREFIX + encodeURIComponent(label) }));
+}
+
+export type CombinedClipChoice = { id: string; label: string; logo: string; url: string; order: number };
+
+/** Matches that have a link for the clip named in a combined href, in match order. */
+export function combinedClipChoices(matches: MatchStats[], href: string): { label: string; choices: CombinedClipChoice[] } {
+  const label = decodeURIComponent(href.slice(COMBINED_CLIP_PREFIX.length));
+  const choices = matches.flatMap((match, index) => {
+    const url = clipUrl(match.videos, label);
+    return url ? [{ id: match.id, label: match.label, logo: match.logo, url, order: index + 1 }] : [];
+  });
+  return { label, choices };
+}
+
 export function getFinalThirdBreakdown(stats: GameStats): PlayResultBreakdown {
   const { positive, neutral, lost } = stats.finalThirdActions;
   return { positive, neutral, lost };
