@@ -457,7 +457,7 @@
       "shortLabel": "Orlando City",
       "logo": "/clubs/orlando-city.png",
       "minutes": 60,
-      "summary": { "passes": 24, "accurate": 19, "inaccurate": 5, "keyPasses": 0, "offensiveWon": 0, "offensiveLost": 3, "interceptions": 6, "recoveries": 6, "goals": 0, "assists": 0 },
+      "summary": { "passes": 24, "accurate": 19, "inaccurate": 5, "keyPasses": 0, "offensiveWon": 0, "offensiveLost": 3, "interceptions": 6, "recoveries": 5, "goals": 0, "assists": 0 },
       "carries": { "total": 2, "inTransition": 2, "inPossession": 0, "transitionPositive": 2, "possessionPositive": 0, "videoLink": "" },
       "finalThirdActions": { "total": 12, "positive": 4, "neutral": 6, "lost": 2, "shots": 1, "passWithShotOpportunity": 0, "videoLink": "" },
       "videos": [
